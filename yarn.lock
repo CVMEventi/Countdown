@@ -1744,10 +1744,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/web-bluetooth@npm:^0.0.21":
-  version: 0.0.21
-  resolution: "@types/web-bluetooth@npm:0.0.21"
-  checksum: 10c0/5f47c5ec452ca31e6a9b44c8aaa54b66c4f57d4aca00166c45902a3883139580e14b254b774172ff982ba4458cc444b5aa59bb4573c2fd34562cfa599721f8e4
+"@types/web-bluetooth@npm:^0.0.22":
+  version: 0.0.22
+  resolution: "@types/web-bluetooth@npm:0.0.22"
+  checksum: 10c0/8392a625d5f9bdf741241de5e5c06fdb29b8aa2a59b33b9678e9a163f59cc469b466380b5c4b847ec5fed151ca2e34484fe0844b72ac5d39b81ef051067d4683
   languageName: node
   linkType: hard
 
@@ -2077,32 +2077,32 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vueuse/core@npm:^14.4.0":
-  version: 14.4.0
-  resolution: "@vueuse/core@npm:14.4.0"
+"@vueuse/core@npm:^15.1.0":
+  version: 15.1.0
+  resolution: "@vueuse/core@npm:15.1.0"
   dependencies:
-    "@types/web-bluetooth": "npm:^0.0.21"
-    "@vueuse/metadata": "npm:14.4.0"
-    "@vueuse/shared": "npm:14.4.0"
+    "@types/web-bluetooth": "npm:^0.0.22"
+    "@vueuse/metadata": "npm:15.1.0"
+    "@vueuse/shared": "npm:15.1.0"
   peerDependencies:
     vue: ^3.5.0
-  checksum: 10c0/3f1b61d0669ea118db9b22d8f71748d6b72a3d7a84e1e08343b02568097a43c32aa0cd65912df95cd923156e2b93adccd40b0f1f54fb34a24315ba5814ef3055
+  checksum: 10c0/43763194cdade7cd53c30a093cd7387e88a0e9f5d74e91230b93374e6518e1e996c5f1368e367ca37bd47212dca56c39440fd54d251512e1aa4f1811ab49cecb
   languageName: node
   linkType: hard
 
-"@vueuse/metadata@npm:14.4.0":
-  version: 14.4.0
-  resolution: "@vueuse/metadata@npm:14.4.0"
-  checksum: 10c0/f68e8213c9744be5d5b90554854db9a0707a07c343229484edf76e9877ed8f2dd0c323486fea001ab771df4d1d805d2ab1f079155219aae28bb593d7605acc7a
+"@vueuse/metadata@npm:15.1.0":
+  version: 15.1.0
+  resolution: "@vueuse/metadata@npm:15.1.0"
+  checksum: 10c0/dfbc4b9c3c97e70dc2c4505a6b604af5b5d16a5d02296e7881c9cc73bf1432d664fa6cd9e294edf251a87ae26a2af3d14529336dbd4a8c2ba450ebad3004e39f
   languageName: node
   linkType: hard
 
-"@vueuse/shared@npm:14.4.0":
-  version: 14.4.0
-  resolution: "@vueuse/shared@npm:14.4.0"
+"@vueuse/shared@npm:15.1.0":
+  version: 15.1.0
+  resolution: "@vueuse/shared@npm:15.1.0"
   peerDependencies:
     vue: ^3.5.0
-  checksum: 10c0/c26228253864134bb6a7a43d8204a4a7234711178406c5ff9735bff4151e901c0196b55017bff0c8d1f9bdb0a466edf1d26152cac9d67aa79e98c8965d16a743
+  checksum: 10c0/54e0fd1a805b48500a7e0d212addf4cafee8b23fedb6569c8b55636459ed8476420d91b1a1744659271517107ec7b1be14676a5bfbbd1a92a8a2b4821a3332f1
   languageName: node
   linkType: hard
 
@@ -2810,6 +2810,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"colorjs.io@npm:~0.6.1":
+  version: 0.6.1
+  resolution: "colorjs.io@npm:0.6.1"
+  checksum: 10c0/972aff12d88e86726898ff110aa15ea57a0348a3b958aeb93f4d6ae2d0ca91e487864e4d0d98b53943cc3ac3f747fb01b5ba3b6d922848d5c6888cb56e470b84
+  languageName: node
+  linkType: hard
+
 "commander@npm:^11.1.0":
   version: 11.1.0
   resolution: "commander@npm:11.1.0"
@@ -2930,8 +2937,9 @@ __metadata:
     "@typescript-eslint/parser": "npm:^8.76.0"
     "@vitejs/plugin-vue": "npm:^6.1.2"
     "@vue/devtools-api": "npm:^8.2.1"
-    "@vueuse/core": "npm:^14.4.0"
+    "@vueuse/core": "npm:^15.1.0"
     bonjour-service: "npm:^1.4.4"
+    colorjs.io: "npm:~0.6.1"
     cross-env: "npm:^7.0.3"
     dayjs: "npm:^1.11.23"
     dot-prop: "npm:^10.2.0"
@@ -2961,7 +2969,7 @@ __metadata:
     vite: "npm:^8.4.4"
     vitest: "npm:^5.1.2"
     vue: "npm:^3.5.48"
-    vue-accessible-color-picker: "npm:^5.3.1"
+    vue-accessible-color-picker: "npm:^6.0.0"
     vue-router: "npm:^5.7.5"
     vuedraggable: "npm:^4.1.0"
     ws: "npm:^8.23.3"
@@ -8239,12 +8247,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vue-accessible-color-picker@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "vue-accessible-color-picker@npm:5.3.1"
+"vue-accessible-color-picker@npm:^6.0.0":
+  version: 6.0.0
+  resolution: "vue-accessible-color-picker@npm:6.0.0"
   peerDependencies:
-    vue: ^3.2.x
-  checksum: 10c0/5c93fc6bf257595add271e3964c6d12c4496afaf7fac3934b734711ffce33e36428bf2b1a9def15b175e0ee9f0fb62234773bfdd042c8f91ed04fb6a5cd78df1
+    colorjs.io: ~0.6.0-beta.3
+    vue: ^3.5.x
+  checksum: 10c0/38fe954b8bb2356d329af22a2377eae512ed50417eab8002c8ed1b4cdf0773df282bc7a133f20ef73240e69faba0d5395e874471c5beaa6d24fb06d476122b82
   languageName: node
   linkType: hard
 
