@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@common': path.resolve(__dirname, 'src/common'),
+      '@common': path.resolve(import.meta.dirname, 'src/common'),
     },
   },
   test: {

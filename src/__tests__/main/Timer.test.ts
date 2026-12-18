@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { Timer } from '../../main/Utilities/Timer.ts';
 
 describe('Timer', () => {
-  let tickCallback: ReturnType<typeof vi.fn>;
-  let statusCallback: ReturnType<typeof vi.fn>;
+  let tickCallback: Mock<(...args: unknown[]) => void>;
+  let statusCallback: Mock<(...args: unknown[]) => void>;
   let timer: Timer;
 
   beforeEach(() => {
