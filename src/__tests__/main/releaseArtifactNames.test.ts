@@ -21,7 +21,7 @@ async function postMake(names: string[], platform = 'win32', arch = 'x64') {
   const results = [{artifacts, platform, arch, packageJSON: {}}] as ForgeMakeResult[]
   const hook = config.hooks?.postMake
   if (typeof hook !== 'function') throw new Error('Missing postMake hook')
-  return await hook(config as ResolvedForgeConfig, results)
+  return await hook(config as ResolvedForgeConfig, results) as ForgeMakeResult[]
 }
 
 describe('release artifact names', () => {

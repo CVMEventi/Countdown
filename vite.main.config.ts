@@ -28,9 +28,6 @@ export default defineConfig({
         ...builtinModules,
         ...builtinModules.map(m => `node:${m}`),
       ],
-      output: {
-        banner: `import { createRequire } from 'module'; const require = createRequire(import.meta.url);`,
-      },
     },
   },
 });
