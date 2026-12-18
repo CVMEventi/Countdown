@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import PreciseClock from '../../main/Utilities/PreciseClock.ts';
 
 describe('PreciseClock', () => {
-  let callback: ReturnType<typeof vi.fn>;
+  let callback: Mock<(...args: unknown[]) => void>;
   let clock: PreciseClock;
 
   beforeEach(() => {

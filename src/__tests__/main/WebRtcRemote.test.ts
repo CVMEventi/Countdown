@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi, type Mock} from 'vitest';
 
 vi.mock('electron', () => ({BrowserWindow: class {}}));
 
@@ -24,7 +24,7 @@ function settings(overrides: Partial<RemoteSettings> = {}): RemoteSettings {
 
 describe('WebRtcRemote', () => {
   let host: ReturnType<typeof makeHost>;
-  let onStatus: ReturnType<typeof vi.fn>;
+  let onStatus: Mock<(...args: unknown[]) => void>;
   let remote: WebRtcRemote;
 
   beforeEach(() => {

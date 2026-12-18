@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { PlaybackManager } from '../../main/Playback/PlaybackManager.ts';
 import type { PlaybackProvider, PlaybackProviderContext } from '../../main/Playback/PlaybackProvider.ts';
 import { PlaybackProviderConfig, PlaybackProviderStatus, PlaybackSettings, PlaybackState, MILLUMIN_PROVIDER_ID, VMIX_PROVIDER_ID } from '../../common/playback.ts';
@@ -59,8 +59,8 @@ function sources(overrides: {[id: string]: Partial<PlaybackProviderConfig>} = {a
 }
 
 describe('PlaybackManager', () => {
-  let onState: ReturnType<typeof vi.fn>;
-  let onStatus: ReturnType<typeof vi.fn>;
+  let onState: Mock<(...args: unknown[]) => void>;
+  let onStatus: Mock<(...args: unknown[]) => void>;
   let provider: FakeProvider;
   let manager: PlaybackManager;
   let now: number;
