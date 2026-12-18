@@ -77,7 +77,7 @@
     "bonjour-service": "^1.4.4",
     "dayjs": "^1.11.23",
     "dot-prop": "^10.2.0",
-    "electron-store": "^9.0.0",
+    "electron-store": "^12.0.0",
     "fast-xml-parser": "^5.12.1",
     "fastify": "^5.12.10",
     "grandiose": "github:CVMEventi/grandiose#13df9f21106a085dafea6f3b707327b6b3aa1c19",
