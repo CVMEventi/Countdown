@@ -52,7 +52,7 @@ const config: ForgeConfig = {
         categories: ['Utility'],
         files: []
       }
-    }, [''])
+    }, []) // No platforms: Flatpak builds are disabled
   ],
   plugins: [
     new AutoUnpackNativesPlugin({}),
@@ -112,7 +112,7 @@ const config: ForgeConfig = {
         const version = APP_VERSION;
 
         return results.map((result) => {
-          let currentArch = result.arch;
+          let currentArch: string = result.arch;
           if (result.arch === "ia32") {
             currentArch = "x86";
           }

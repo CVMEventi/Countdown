@@ -65,7 +65,7 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: corepack yarn run publish --arch x64
+        run: corepack yarn run release --arch x64
 
       - name: Publish arm64
         if: ${{ runner.arch == 'ARM64' || runner.os == 'macOS'}}
@@ -74,4 +74,4 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: corepack yarn run publish --arch arm64
+        run: corepack yarn run release --arch arm64
