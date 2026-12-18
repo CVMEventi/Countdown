@@ -11,5 +11,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // Inline so tests can run the real store against a mocked Electron app.
+    server: {deps: {inline: ['electron-store']}},
   },
 });

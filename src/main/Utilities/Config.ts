@@ -1,5 +1,4 @@
 import {CountdownSettings, DEFAULT_STORE} from "../../common/config.ts";
-// @ts-ignore
 import Store from "electron-store";
 import {applyMigrations} from "../Migrations/applyMigrations.ts";
 // @ts-ignore
@@ -8,7 +7,8 @@ import {getStartAtLogin} from './startAtLogin.ts';
 
 
 export class Config {
-  store = new Store(DEFAULT_STORE)
+  // Typed loosely: migrations reshape the whole stored object before it is read as settings.
+  store = new Store<Record<string, unknown>>({defaults: {...DEFAULT_STORE.defaults}})
   updatedConfig: () => void = null
 
   private _settings: CountdownSettings
@@ -19,10 +19,10 @@ export class Config {
 
   constructor(updatedConfig: () => void) {
     this.updatedConfig = updatedConfig
-    const newConfig = applyMigrations(this.store.get(null))
+    const newConfig = applyMigrations(this.store.store)
     this.store.set(newConfig)
 
-    this._settings = this.store.get('settings')
+    this._settings = this.store.get('settings') as CountdownSettings
     // Read the OS state so externally disabled login items stay disabled.
     this._settings.startAtLogin = getStartAtLogin()
   }
