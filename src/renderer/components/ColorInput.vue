@@ -23,7 +23,7 @@
         <PopoverPanel class="shadow-xl">
           <FloatArrow class="absolute bg-white w-5 h-5 rotate-45 border border-gray-200" />
           <div class="relative h-full bg-white p-1 rounded-md border border-gray-200">
-            <color-picker default-format="rgb" :alpha-channel="stringAlphaChannel" :color="modelValue" @color-change="updateColor">
+            <color-picker default-format="srgb" :alpha-channel="stringAlphaChannel" :color="modelValue" @color-change="updateColor">
               <slot name="copy-button">
                 <document-duplicate-icon class="w-5 h-5" />
               </slot>
@@ -52,7 +52,8 @@
 
 <script lang="ts" setup>
 import {ArrowPathIcon, DocumentDuplicateIcon} from '@heroicons/vue/24/outline';
-import {ColorChangeEvent, ColorPicker} from "vue-accessible-color-picker";
+import {type ColorChangeDetail, ColorPicker} from "vue-accessible-color-picker";
+import {toStoredHex} from "../colorHex.ts";
 import {Popover, PopoverButton, PopoverPanel} from "@headlessui/vue";
 import {Float, FloatArrow} from "@headlessui-float/vue";
 import {computed} from "vue";
@@ -75,12 +76,8 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits(['update:modelValue']);
 
-function updateColor(event: ColorChangeEvent) {
-  let value = event.colors.hex;
-  if (!props.alphaChannel && value.length > 7) {
-    value = value.slice(0, 7);
-  }
-  emit('update:modelValue', value);
+function updateColor(detail: ColorChangeDetail) {
+  emit('update:modelValue', toStoredHex(detail.color, props.alphaChannel));
 }
 
 const stringAlphaChannel = computed(() => {
