@@ -34,7 +34,7 @@ export function getActiveThreshold(
   })
 }
 
-export const CURRENT_CONFIG_VERSION: number = 9
+export const CURRENT_CONFIG_VERSION: number = 10
 
 export const DEFAULT_TIMER_NAME = 'Timer'
 
@@ -138,6 +138,7 @@ export const DEFAULT_SHOW_SECTIONS: ShowSections = {
   timer: true,
   progress: true,
   clock: true,
+  clockIcon: true,
   secondsOnClock: false,
   hours: DEFAULT_SHOW_HOURS,
   minusSignOnExtra: false,
@@ -235,6 +236,7 @@ export interface ShowSections {
   timer: boolean
   progress: boolean
   clock: boolean
+  clockIcon: boolean
   secondsOnClock: boolean
   hours: boolean
   minusSignOnExtra: boolean

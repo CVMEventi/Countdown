@@ -9,9 +9,10 @@ export interface Props {
   textColor: string
   secondsOnClock: boolean
   use12HourClock: boolean
+  showIcon?: boolean
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {showIcon: true});
 
 let currentTimeTimerId: ReturnType<typeof setInterval> | null = null;
 const now = ref(Date.now());
@@ -43,13 +44,14 @@ onUnmounted(() => {
       }"
   >
     <clock-icon
+      v-if="showIcon"
       class="inline-block"
       :class="{
           'clock-icon': !isBig,
           'clock-icon-on-reset': isBig
         }"
       :style="{color: clockColor}" />
-    <span class="ml-5" :style="{color: textColor}">{{ currentTime }}</span>
+    <span :class="{'ml-5': showIcon}" :style="{color: textColor}">{{ currentTime }}</span>
   </div>
 </template>
 

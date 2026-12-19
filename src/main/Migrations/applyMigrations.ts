@@ -10,6 +10,7 @@ import {AddPlaybackSettings} from "./AddPlaybackSettings.ts";
 import {PlaybackProvidersToSources} from "./PlaybackProvidersToSources.ts";
 import {AddDiscoverySettings} from "./AddDiscoverySettings.ts";
 import {PlaybackSourceToSources} from "./PlaybackSourceToSources.ts";
+import {AddClockIconSetting} from "./AddClockIconSetting.ts";
 
 const migrations: BaseMigration[] = [
   new MergeOpacityToBackgroundColor,
@@ -23,6 +24,7 @@ const migrations: BaseMigration[] = [
   new PlaybackProvidersToSources,
   new AddDiscoverySettings,
   new PlaybackSourceToSources,
+  new AddClockIconSetting,
 ];
 
 export function applyMigrations(oldConfig: {[key: string]: unknown}): {[key: string]: unknown} {
