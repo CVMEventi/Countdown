@@ -37,6 +37,7 @@
       :text-color="clockTextColor"
       :is-big="settings.contentAtReset === ContentAtReset.Time && update.isReset"
       :seconds-on-clock="settings.show.secondsOnClock"
+      :show-icon="settings.show.clockIcon !== false"
       :use12-hour-clock="settings.use12HourClock"
     />
   </div>

@@ -12,6 +12,7 @@ import { AddPlaybackSettings } from '../../main/Migrations/AddPlaybackSettings.t
 import { DEFAULT_PLAYBACK_SETTINGS, MILLUMIN_PROVIDER_ID, VMIX_PROVIDER_ID } from '../../common/playback.ts';
 import { PlaybackProvidersToSources } from '../../main/Migrations/PlaybackProvidersToSources.ts';
 import { PlaybackSourceToSources } from '../../main/Migrations/PlaybackSourceToSources.ts';
+import { AddClockIconSetting } from '../../main/Migrations/AddClockIconSetting.ts';
 import { ContentAtReset } from '../../common/config.ts';
 
 // ─────────────────────────────────────────────────────────────
@@ -484,6 +485,41 @@ describe('PlaybackSourceToSources', () => {
 });
 
 // ─────────────────────────────────────────────────────────────
+// AddClockIconSetting
+// ─────────────────────────────────────────────────────────────
+describe('AddClockIconSetting', () => {
+  const migration = new AddClockIconSetting();
+
+  function windowsOf(windows: Record<string, unknown>, version = 9) {
+    const result = migration.migrate({version, settings: {timers: {t: {name: 'T', windows}}}}) as Record<string, unknown>;
+    const timers = (result.settings as Record<string, unknown>).timers as Record<string, Record<string, unknown>>;
+    return timers.t.windows as Record<string, Record<string, unknown>>;
+  }
+
+  it('returns config unchanged when already at version 10', () => {
+    const config = {version: 10, settings: {timers: {t: {windows: {w: {show: {clock: true}}}}}}};
+    expect(migration.migrate(config)).toBe(config);
+  });
+
+  it('keeps the icon shown on existing windows', () => {
+    const windows = windowsOf({w: {show: {clock: true, secondsOnClock: true}}, x: {}});
+    expect(windows.w.show).toEqual({clock: true, secondsOnClock: true, clockIcon: true});
+    expect(windows.x.show).toEqual({clockIcon: true});
+  });
+
+  it('leaves a window that already has the setting alone', () => {
+    expect((windowsOf({w: {show: {clockIcon: false}}}).w.show as Record<string, unknown>).clockIcon).toBe(false);
+  });
+
+  it('handles a timer without windows and bumps the version to 10', () => {
+    const result = migration.migrate({version: 9, settings: {timers: {t: {name: 'T'}}}}) as Record<string, unknown>;
+    expect(result.version).toBe(10);
+    const timers = (result.settings as Record<string, unknown>).timers as Record<string, Record<string, unknown>>;
+    expect(timers.t).toEqual({name: 'T'});
+  });
+});
+
+// ─────────────────────────────────────────────────────────────
 // AddWebRtcRemoteSettings
 // ─────────────────────────────────────────────────────────────
 describe('AddWebRtcRemoteSettings', () => {
@@ -662,8 +698,8 @@ describe('applyMigrations', () => {
 
     const result = applyMigrations(oldConfig) as Record<string, unknown>;
 
-    // Version should be bumped to 9 by PlaybackSourceToSources
-    expect(result.version).toBe(9);
+    // Version should be bumped to 10 by AddClockIconSetting
+    expect(result.version).toBe(10);
 
     const settings = result.settings as Record<string, unknown>;
 
@@ -684,11 +720,12 @@ describe('applyMigrations', () => {
     expect(Array.isArray(colors.thresholds)).toBe(true);
     expect(timer.playbackSources).toEqual([]);
     expect(timer.playbackSource).toBeUndefined();
+    expect((win.show as Record<string, unknown>).clockIcon).toBe(true);
   });
 
-  it('is idempotent on a fully migrated config (version 9)', () => {
+  it('is idempotent on a fully migrated config (version 10)', () => {
     const migrated = {
-      version: 9,
+      version: 10,
       settings: {
         timers: {},
         presets: [] as number[],
@@ -718,7 +755,7 @@ describe('applyMigrations', () => {
     const result = applyMigrations(migrated) as Record<string, unknown>;
     const remote = (result.settings as Record<string, unknown>).remote as Record<string, unknown>;
 
-    expect(result.version).toBe(9);
+    expect(result.version).toBe(10);
     expect(remote.webrtcEnabled).toBe(false);
     expect(remote.discoveryEnabled).toBe(true);
     expect(remote.webServerPort).toBe(7000);
