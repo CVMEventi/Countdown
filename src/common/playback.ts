@@ -235,6 +235,55 @@ export const GRANDSHOW_PROVIDER_META: PlaybackProviderMeta = {
   ],
 }
 
+export const LUMINA_PROVIDER_ID = 'lumina'
+
+/** What a Lumina source mirrors: the cue list, the board, one board layer or one timeline. */
+export type LuminaFollow = 'cue' | 'board' | 'layer' | 'timeline'
+
+export interface LuminaProviderConfig extends PlaybackProviderConfig {
+  // Lumina's OSC port. Countdown subscribes there (/lumina/feedback/subscribe), so Lumina needs no
+  // setup. Blank host: subscribe to nothing and only listen, for a feedback target set in Lumina.
+  host: string
+  port: number
+  // The local port the feedback arrives on. Sources sharing it share one socket and one subscription.
+  listenPort: number
+  follow: LuminaFollow
+  // cue: blank follows the content cue playing (a fade or wait fired after it does not take over),
+  // a cue number pins one. layer: a layer's number from 1, its name, or layer:N counted from 0.
+  // timeline: its number from 1 or its name. Unused for the board.
+  target: string
+  // Lumina resends what plays or is paused about once a second, so silence this long means it is gone
+  timeout: number
+  logMessages: boolean
+}
+
+export const DEFAULT_LUMINA_CONFIG: LuminaProviderConfig = {
+  enabled: true,
+  host: '127.0.0.1',
+  port: 53100,
+  // Not 53100: that is Lumina's own OSC input, which clashes when both run on one machine
+  listenPort: 53101,
+  follow: 'cue',
+  target: '',
+  timeout: 2500,
+  logMessages: false,
+}
+
+export const LUMINA_PROVIDER_META: PlaybackProviderMeta = {
+  id: LUMINA_PROVIDER_ID,
+  displayName: 'Lumina',
+  defaultConfig: DEFAULT_LUMINA_CONFIG,
+  staleAfterMs: 1000,
+  mediaFields: [
+    {key: 'cue_number', label: 'Cue number'},
+    {key: 'cue_name', label: 'Cue name'},
+    {key: 'clip', label: 'Clip name'},
+    {key: 'column', label: 'Board column'},
+    {key: 'layer', label: 'Layer'},
+    {key: 'timeline', label: 'Timeline'},
+  ],
+}
+
 // Adding a provider means adding its meta here, a factory in main/Playback/providers, and a
 // settings component in the renderer. Nothing else in the app needs to know about it.
 export const PLAYBACK_PROVIDERS: PlaybackProviderMeta[] = [
@@ -243,6 +292,7 @@ export const PLAYBACK_PROVIDERS: PlaybackProviderMeta[] = [
   QLAB_PROVIDER_META,
   OSCPOINT_PROVIDER_META,
   GRANDSHOW_PROVIDER_META,
+  LUMINA_PROVIDER_META,
 ]
 
 export function playbackProviderMeta(id: string): PlaybackProviderMeta | null {

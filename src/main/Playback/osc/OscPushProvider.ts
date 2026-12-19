@@ -67,6 +67,27 @@ export abstract class OscPushProvider<C extends PlaybackProviderConfig> implemen
     return false
   }
 
+  /** Optional: false for an address too uninteresting to log even once (a sender reporting hundreds). */
+  protected logsAddress(address: string): boolean {
+    void address
+    return true
+  }
+
+  /** Optional: runs on every heartbeat, for a provider that has to keep asking (a subscription). */
+  protected onTick(now: number): void {
+    void now
+  }
+
+  /** Optional: runs before the socket is let go, while it can still send a goodbye. */
+  protected onStop(): void {
+    // Nothing to say by default
+  }
+
+  /** Sends from the listening socket, so whatever answers comes back to the port we listen on. */
+  protected send(message: OscMessage, port: number, host: string) {
+    this._subscription?.send(message, port, host)
+  }
+
   /** Optional: log every packet rather than one line per distinct address. */
   protected verboseLogging(): boolean {
     return false
@@ -105,6 +126,7 @@ export abstract class OscPushProvider<C extends PlaybackProviderConfig> implemen
       clearInterval(this._heartbeat)
       this._heartbeat = null
     }
+    if (this._subscription) this.onStop()
     this._subscription?.release()
     this._subscription = null
     this.resetProtocol()
@@ -161,7 +183,14 @@ export abstract class OscPushProvider<C extends PlaybackProviderConfig> implemen
       this._context.onStatus()
     })
 
-    this._heartbeat = setInterval(this._publish.bind(this), HEARTBEAT_INTERVAL)
+    this._heartbeat = setInterval(this._tick.bind(this), HEARTBEAT_INTERVAL)
+    this.onTick(this._context.now())
+  }
+
+  private _tick() {
+    if (!this._running) return
+    this.onTick(this._context.now())
+    this._publish()
   }
 
   private _receive(message: OscMessage, fromBundle = false) {
@@ -184,6 +213,8 @@ export abstract class OscPushProvider<C extends PlaybackProviderConfig> implemen
       this.log(`<- ${address}${suffix}`, args)
       return
     }
+
+    if (!this.logsAddress(address)) return
 
     // Every distinct address once, so an unexpected shape shows up without flooding the console
     if (!this._seenAddresses.has(address)) {

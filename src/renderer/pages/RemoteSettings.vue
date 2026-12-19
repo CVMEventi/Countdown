@@ -290,6 +290,7 @@ import {remoteControlPath} from "@common/network.ts";
 import {DEFAULT_WEBRTC_SPA_URL} from "@common/config.ts";
 import {
   GRANDSHOW_PROVIDER_ID,
+  LUMINA_PROVIDER_ID,
   MILLUMIN_PROVIDER_ID,
   OSCPOINT_PROVIDER_ID,
   PLAYBACK_PROVIDERS,
@@ -306,6 +307,7 @@ import MilluminSettingsCard from '../components/playback/MilluminSettingsCard.vu
 import QLabSettingsCard from '../components/playback/QLabSettingsCard.vue'
 import OscPointSettingsCard from '../components/playback/OscPointSettingsCard.vue'
 import GrandShowSettingsCard from '../components/playback/GrandShowSettingsCard.vue'
+import LuminaSettingsCard from '../components/playback/LuminaSettingsCard.vue'
 import TopBar from '../components/TopBar.vue'
 import TimersNavigation from '@common/components/TimersNavigation.vue'
 import TimerTabButton from '@common/components/TimerTabButton.vue'
@@ -363,6 +365,7 @@ const playbackComponents: {[providerId: string]: unknown} = {
   [QLAB_PROVIDER_ID]: QLabSettingsCard,
   [OSCPOINT_PROVIDER_ID]: OscPointSettingsCard,
   [GRANDSHOW_PROVIDER_ID]: GrandShowSettingsCard,
+  [LUMINA_PROVIDER_ID]: LuminaSettingsCard,
 }
 
 const playbackSources = computed(() => remote.value.playback ?? {})
