@@ -44,8 +44,14 @@ const config: ForgeConfig = {
       name: "countdown",
     }),
     new MakerZIP({}, ['darwin']),
-    new MakerRpm({options: {icon: path.resolve('src/icons/icon.png')}}),
-    new MakerDeb({options: {icon: path.resolve('src/icons/icon.png')}}),
+    // NDI 6 on Linux links against the Avahi client library and discovers sources
+    // through the Avahi daemon.
+    new MakerRpm({options: {icon: path.resolve('src/icons/icon.png'), requires: ['avahi-libs']}}),
+    new MakerDeb({options: {
+      icon: path.resolve('src/icons/icon.png'),
+      depends: ['libavahi-client3'],
+      recommends: ['avahi-daemon'],
+    }}),
     new MakerDMG(),
     new MakerFlatpak({
       options: {
@@ -109,14 +115,14 @@ const config: ForgeConfig = {
         );
       }
     },
-    packageAfterPrune: async (config, buildPath, electronVersion, platform) => {
-      if (platform !== 'win32') {
-        const binsPath = 'node_modules/grandiose/build/node_gyp_bins/python3'
-        try {
-          fs.unlinkSync(path.join(buildPath, binsPath));
-        } catch (e) {
-          console.log("Nothing to delete");
-        }
+    packageAfterPrune: async (config, buildPath) => {
+      // grandiose only needs build/Release at runtime: grandiose.node and the NDI
+      // library next to it. ndi/ holds a second copy of that library for linking,
+      // obj.target the compiler output, and node_gyp_bins a link to the build
+      // machine's Python that breaks signing.
+      const grandiose = path.join(buildPath, 'node_modules', 'grandiose');
+      for (const unused of ['ndi', 'src', 'build/Release/obj.target', 'build/node_gyp_bins']) {
+        await fs.promises.rm(path.join(grandiose, unused), { recursive: true, force: true });
       }
     },
     postMake: async (forgeConfig, results) => {
