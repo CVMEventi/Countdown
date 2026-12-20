@@ -1,5 +1,4 @@
-import grandiose, {VideoFrame} from "grandiose";
-const { FourCC, FrameType } = grandiose;
+import { FourCC, FrameType, Sender, type VideoFrameInput } from "grandiose";
 import * as process from "process";
 import os from "os";
 import ImageBufferAdjustment from "../Utilities/ImageBufferAdjustment.js";
@@ -7,7 +6,7 @@ import NativeImage = Electron.NativeImage;
 
 export default class NDIManager {
   name = "";
-  ndiSender: grandiose.Sender = null;
+  ndiSender: Sender = null;
   timeStart: bigint = null;
   alpha = false;
 
@@ -17,8 +16,7 @@ export default class NDIManager {
 
   async start() {
     if (this.ndiSender) return;
-    grandiose.initialize();
-    this.ndiSender = await grandiose.send({
+    this.ndiSender = new Sender({
       name: this.name,
       clockVideo: false,
       clockAudio: false
@@ -28,9 +26,10 @@ export default class NDIManager {
 
   async stop() {
     if (!this.ndiSender) return;
-    await this.ndiSender.destroy();
+    const sender = this.ndiSender;
     this.ndiSender = null;
-    grandiose.destroy();
+    // Waits for frames still being sent.
+    await sender.destroy();
   }
 
   _timeNow(): bigint {
@@ -41,6 +40,7 @@ export default class NDIManager {
    * @param {electron.NativeImage} image
    */
   async sendFrame(image: NativeImage) {
+    if (!this.ndiSender) return;
     const size = image.getSize();
     const buffer = image.toBitmap();
     /*
@@ -62,8 +62,7 @@ export default class NDIManager {
     /*  send NDI video frame  */
     const now = this._timeNow()
     const bytesForBGRA = 4
-    const frame: VideoFrame = {
-      type: 'video',
+    const frame: VideoFrameInput = {
       /*  base information  */
       timecode: now / BigInt(100),
 
