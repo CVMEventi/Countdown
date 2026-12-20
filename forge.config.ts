@@ -103,26 +103,21 @@ const config: ForgeConfig = {
     })
   ],
   hooks: {
-    postPackage: async (forgeConfig, { outputPaths, platform }) => {
-      if (platform !== 'win32') return;
-
-      // OMT loads its codec dynamically using the Windows executable search path.
-      for (const outputPath of outputPaths) {
-        await fs.promises.copyFile(
-          path.join(outputPath, 'resources', 'app.asar.unpacked', 'node_modules',
-            'openmediatransport', 'build', 'Release', 'libvmx.dll'),
-          path.join(outputPath, 'libvmx.dll'),
-        );
-      }
-    },
     packageAfterPrune: async (config, buildPath) => {
-      // grandiose only needs build/Release at runtime: grandiose.node and the NDI
-      // library next to it. ndi/ holds a second copy of that library for linking,
-      // obj.target the compiler output, and node_gyp_bins a link to the build
-      // machine's Python that breaks signing.
-      const grandiose = path.join(buildPath, 'node_modules', 'grandiose');
-      for (const unused of ['ndi', 'src', 'build/Release/obj.target', 'build/node_gyp_bins']) {
-        await fs.promises.rm(path.join(grandiose, unused), { recursive: true, force: true });
+      // grandiose and openmediatransport only need build/Release at runtime: the
+      // addon and the native libraries copied next to it. ndi/ and lib/ hold a
+      // second copy of those libraries for linking, obj.target and .deps are
+      // compiler output, and node_gyp_bins is a link to the build machine's
+      // Python that breaks signing.
+      const unused = {
+        grandiose: ['ndi', 'src'],
+        openmediatransport: ['lib', 'src', 'node-addon-api'],
+      };
+      for (const [name, paths] of Object.entries(unused)) {
+        const dir = path.join(buildPath, 'node_modules', name);
+        for (const unusedPath of [...paths, 'build/Release/obj.target', 'build/Release/.deps', 'build/node_gyp_bins']) {
+          await fs.promises.rm(path.join(dir, unusedPath), { recursive: true, force: true });
+        }
       }
     },
     postMake: async (forgeConfig, results) => {

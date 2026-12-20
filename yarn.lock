@@ -2869,7 +2869,7 @@ __metadata:
     grandiose: "github:CVMEventi/grandiose#ccb2f443d10712f0a1ac0b460275d11ebc6340e4"
     mime: "npm:^4.1.2"
     node-osc: "npm:^11.7.2"
-    openmediatransport: "npm:^0.0.10"
+    openmediatransport: "npm:^0.1.0"
     peerjs: "npm:1.5.5"
     pinia: "npm:^4.1.1"
     postcss: "npm:^8.5.35"
@@ -5588,7 +5588,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"node-addon-api@npm:^8.0.0, node-addon-api@npm:^8.9.2":
+"node-addon-api@npm:^8.9.2":
   version: 8.9.2
   resolution: "node-addon-api@npm:8.9.2"
   dependencies:
@@ -5819,13 +5819,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"openmediatransport@npm:^0.0.10":
-  version: 0.0.10
-  resolution: "openmediatransport@npm:0.0.10"
+"openmediatransport@npm:^0.1.0":
+  version: 0.1.0
+  resolution: "openmediatransport@npm:0.1.0"
   dependencies:
-    node-addon-api: "npm:^8.0.0"
+    node-addon-api: "npm:^8.9.2"
     node-gyp: "npm:latest"
-  checksum: 10c0/461bbd6b98196beac6394d8cc62c30e9dd00d3ab2b564d715958f1e9cda98e38cefc2122fb88b9cd0049c76c8331c3412b5c5cc6a3cd9f0e8a6633c5d4588d54
+  checksum: 10c0/7fb124b8ff1bc92bdd08d63ce9104b406dee3f21c5af4437f9d0c8a5f247eee5afa8b471b4f544502876afd7163e782f9b98c4d1dd7387c664542d02b9e91022
+  conditions: (os=darwin | os=win32 | os=linux)
   languageName: node
   linkType: hard
 
