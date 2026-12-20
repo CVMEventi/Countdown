@@ -85,7 +85,7 @@
     "grandiose": "github:CVMEventi/grandiose#ccb2f443d10712f0a1ac0b460275d11ebc6340e4",
     "mime": "^4.1.2",
     "node-osc": "^11.7.2",
-    "openmediatransport": "github:CVMEventi/openmediatransport-node#4b89f05a9f27bb36daac7daa18ee2578dd170be6",
+    "openmediatransport": "^0.1.0",
     "peerjs": "1.5.5",
     "pinia": "^4.1.1",
     "qrcode": "^1.5.4",

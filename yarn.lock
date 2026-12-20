@@ -2869,7 +2869,7 @@ __metadata:
     grandiose: "github:CVMEventi/grandiose#ccb2f443d10712f0a1ac0b460275d11ebc6340e4"
     mime: "npm:^4.1.2"
     node-osc: "npm:^11.7.2"
-    openmediatransport: "github:CVMEventi/openmediatransport-node#4b89f05a9f27bb36daac7daa18ee2578dd170be6"
+    openmediatransport: "npm:^0.1.0"
     peerjs: "npm:1.5.5"
     pinia: "npm:^4.1.1"
     postcss: "npm:^8.5.35"
@@ -5819,12 +5819,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"openmediatransport@github:CVMEventi/openmediatransport-node#4b89f05a9f27bb36daac7daa18ee2578dd170be6":
+"openmediatransport@npm:^0.1.0":
   version: 0.1.0
-  resolution: "openmediatransport@https://github.com/CVMEventi/openmediatransport-node.git#commit=4b89f05a9f27bb36daac7daa18ee2578dd170be6"
+  resolution: "openmediatransport@npm:0.1.0"
   dependencies:
     node-addon-api: "npm:^8.9.2"
-  checksum: 10c0/4192a13f2678388120385b3c11f48108b9f2a9ce57c03a76803399bdbe000b8f90ae795ec7e81ec503ff8bb19a90a90fd90446194a46f64b2fa268a44ed20e39
+    node-gyp: "npm:latest"
+  checksum: 10c0/7fb124b8ff1bc92bdd08d63ce9104b406dee3f21c5af4437f9d0c8a5f247eee5afa8b471b4f544502876afd7163e782f9b98c4d1dd7387c664542d02b9e91022
   conditions: (os=darwin | os=win32 | os=linux)
   languageName: node
   linkType: hard
