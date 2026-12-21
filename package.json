@@ -23,7 +23,7 @@
     "name": "Matteo Piccina",
     "email": "matteo.piccina@cvm.it"
   },
-  "license": "MIT",
+  "license": "MPL-2.0",
   "type": "module",
   "ts-node": {
     "esm": true
