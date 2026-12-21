@@ -70,9 +70,10 @@ Add a source under **Remote → Timer sources**, then select it for a timer in t
 
 ![Timer sources with a connected vMix](./docs/images/settings-sources.png)
 
-## APIs
+## Protocols and APIs
 
-- [HTTP APIs](https://github.com/CVMEventi/Countdown/wiki/HTTP-APIs)
+- [Supported protocols](https://github.com/CVMEventi/Countdown/wiki/Supported-Protocols), with default ports and setup
+- [HTTP and WebSocket APIs](https://github.com/CVMEventi/Countdown/wiki/HTTP-APIs)
 - [OSC APIs](https://github.com/CVMEventi/Countdown/wiki/OSC-APIs)
 
 For example, to start a 10-minute countdown over HTTP:
