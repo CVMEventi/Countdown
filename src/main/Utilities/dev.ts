@@ -1,19 +1,24 @@
-import { app } from 'electron';
-import installExtension from 'electron-devtools-installer';
+import { app, session } from 'electron';
+// Only the download step comes from electron-devtools-installer: its installExtension() goes
+// through `session.getAllExtensions` / `session.loadExtension`, which Electron deprecates in
+// favour of `session.extensions` and will remove.
+import {downloadChromeExtension} from 'electron-devtools-installer/dist/downloadChromeExtension.js';
 
-// The package ships ESM types but publishes CJS, so tsc sees the namespace rather than the
-// callable default.
-const install = installExtension as unknown as (reference: {id: string, electron: string}) => Promise<string>;
+const VUEJS_DEVTOOLS_ID = 'nhdogjmejiglipccpnnnanhbledajbpd'
 
-const VUEJS3_DEVTOOLS = {
-  id: 'nhdogjmejiglipccpnnnanhbledajbpd',
-  electron: '>=1.2.1'
+async function installVueDevtools() {
+  const extensions = session.defaultSession.extensions
+  const installed = extensions.getAllExtensions().find(extension => extension.id === VUEJS_DEVTOOLS_ID)
+  if (installed) return installed
+
+  const folder = await downloadChromeExtension(VUEJS_DEVTOOLS_ID)
+  return extensions.loadExtension(folder)
 }
 
 function enableDevMode() {
   app.whenReady().then(() => {
-    install(VUEJS3_DEVTOOLS)
-      .then((name: string) => console.log(`Added Extension:  ${name}`))
+    installVueDevtools()
+      .then(extension => console.log(`Added Extension:  ${extension.name}`))
       .catch((err: unknown) => console.log('An error occurred: ', err));
   });
 }
