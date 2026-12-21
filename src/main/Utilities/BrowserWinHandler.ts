@@ -1,4 +1,3 @@
-/* eslint-disable */
 import { EventEmitter } from 'events'
 import { BrowserWindow, app, shell, nativeImage } from 'electron'
 import path from 'path'

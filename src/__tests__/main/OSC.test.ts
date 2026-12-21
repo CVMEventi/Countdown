@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { OSC } from '../../main/Remotes/OSC.ts';
+import type { TimersOrchestrator } from '../../main/Utilities/TimersOrchestrator.ts';
 
 function makeOrchestrator(timerIds: string[] = ['timer1']) {
   const engine = {
@@ -14,7 +15,7 @@ function makeOrchestrator(timerIds: string[] = ['timer1']) {
   };
   const timers: Record<string, { engine: typeof engine }> = {};
   timerIds.forEach(id => { timers[id] = { engine }; });
-  return { orchestrator: { timers, stopSound: vi.fn() } as any, engine };
+  return { orchestrator: { timers, stopSound: vi.fn() }, engine };
 }
 
 describe('OSC._messageReceived', () => {
@@ -26,7 +27,7 @@ describe('OSC._messageReceived', () => {
     const { orchestrator: o, engine: e } = makeOrchestrator();
     engine = e;
     orchestrator = o;
-    osc = new OSC(6566, orchestrator);
+    osc = new OSC(6566, orchestrator as unknown as TimersOrchestrator);
   });
 
   it('/stop-sound stops the timer sound', () => {

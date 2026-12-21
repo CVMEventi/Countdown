@@ -1706,6 +1706,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/ws@npm:^8.18.2":
+  version: 8.18.2
+  resolution: "@types/ws@npm:8.18.2"
+  dependencies:
+    "@types/node": "npm:*"
+  checksum: 10c0/8cf79499d26df06ffc27109fc86f1400371a5932082a4c1269be3f11e22b9e5a403a4ba2c1a3245d5fae420c270571aa833142a3d7fdce8f6cd24a45c52a98e4
+  languageName: node
+  linkType: hard
+
 "@typescript-eslint/eslint-plugin@npm:8.76.0, @typescript-eslint/eslint-plugin@npm:^8.76.0":
   version: 8.76.0
   resolution: "@typescript-eslint/eslint-plugin@npm:8.76.0"
@@ -2848,6 +2857,7 @@ __metadata:
     "@types/eslint__js": "npm:^9.14.0"
     "@types/node": "npm:^24"
     "@types/qrcode": "npm:^1.5.6"
+    "@types/ws": "npm:^8.18.2"
     "@typescript-eslint/eslint-plugin": "npm:^8.76.0"
     "@typescript-eslint/parser": "npm:^8.76.0"
     "@vitejs/plugin-vue": "npm:^6.1.2"

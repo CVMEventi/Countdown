@@ -10,7 +10,7 @@ import {playbackTemplateVars, renderMessageTemplate} from "../../common/messageT
 import {PlaybackMessageTracker} from "../Playback/PlaybackMessageTracker.ts";
 import BrowserWinHandler from "./BrowserWinHandler.ts";
 import createCountdownWindow from "../countdownWindow.ts";
-import {BrowserWindow, powerMonitor, screen} from "electron";
+import {powerMonitor, screen} from "electron";
 import {
   AnyWebSocketUpdate,
   MessageUpdate,
@@ -21,7 +21,6 @@ import {
 import {CountdownApp} from "../App.ts";
 import {setFullScreen} from './setFullScreen.ts';
 import {promises as fs} from "node:fs";
-// @ts-ignore
 import mime from "mime/lite";
 import NDIManager from "../Remotes/NDI.ts";
 import OMTManager from "../Remotes/OMT.ts";
@@ -131,13 +130,13 @@ export class TimersOrchestrator {
     }
     const timerEngine = new TimerEngine(constructorOptions)
 
-    let windows: WindowsKV = {}
+    const windows: WindowsKV = {}
     Object.keys(settings.windows).forEach(windowId => {
       const windowSettings = settings.windows[windowId]
       windows[windowId] = this._createWindow(timerId, settings.name, windowId, windowSettings)
     })
 
-    let ndiServers: NDIManagersKV = {}
+    const ndiServers: NDIManagersKV = {}
     if (this.app.config.settings.remote.ndiEnabled) {
       Object.keys(settings.windows).forEach(windowId => {
         const server = new NDIManager(`Countdown ${settings.name}-${windowId}`)
@@ -147,7 +146,7 @@ export class TimersOrchestrator {
       })
     }
 
-    let omtServers: OMTManagersKV = {}
+    const omtServers: OMTManagersKV = {}
     if (this.app.config.settings.remote.omtEnabled) {
       Object.keys(settings.windows).forEach(windowId => {
         const server = new OMTManager(`Countdown ${settings.name}-${windowId}`)
@@ -187,7 +186,7 @@ export class TimersOrchestrator {
       }
     }, () => this.app.showMainWindow(), () => this.app.config.settings.showMainWindowShortcut ?? DEFAULT_SHOW_MAIN_WINDOW_SHORTCUT);
 
-    countdownWindowHandler.onCreated(async function (browserWindow: BrowserWindow) {
+    countdownWindowHandler.onCreated(async function () {
       this._watchWindowBounds(timerId, windowId, countdownWindowHandler)
       // A newly created timer must be registered before persisting display metadata.
       await Promise.resolve()

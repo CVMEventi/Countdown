@@ -4,14 +4,12 @@ import FastifyStatic from '@fastify/static';
 import {BrowserWindow, ipcMain, app} from "electron";
 import path from 'path';
 import {createReadStream, promises as fs} from 'node:fs';
-// @ts-ignore
 import mime from 'mime/lite';
 import {AnyWebSocketUpdate} from '@common/TimerInterfaces.ts'
 import {TimersOrchestrator} from "../Utilities/TimersOrchestrator.ts";
 import {TimerEngine} from "../TimerEngine.ts";
 import type {TimerTransport} from "./TimerTransport.ts";
 import {sanitizeTimersForWire} from "@common/protocol.ts";
-// @ts-ignore
 import {WebSocket} from "ws";
 
 declare const REMOTE_VITE_DEV_SERVER_URL: string | undefined;

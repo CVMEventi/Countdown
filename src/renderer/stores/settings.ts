@@ -11,7 +11,7 @@ import {
 
 
 export const useSettingsStore = defineStore('settings', () => {
-  let settings = ref<CountdownSettings>({
+  const settings = ref<CountdownSettings>({
     presets: [],
     remote: DEFAULT_REMOTE_SETTINGS,
     setWindowAlwaysOnTop: false,
