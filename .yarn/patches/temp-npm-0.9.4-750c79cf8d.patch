@@ -1,0 +1,25 @@
+diff --git a/lib/temp.js b/lib/temp.js
+index 106e6496219da5171a6c9542043e8373ea56e17c..82b6b81d30b1af7a441b8d7ee7bdf6d477fedbeb 100644
+--- a/lib/temp.js
++++ b/lib/temp.js
+@@ -3,11 +3,18 @@ let path = require('path');
+ let cnst = require('constants');
+ 
+ let os         = require('os');
+-let rimraf     = require('rimraf');
++// Patched by Countdown: rimraf 6 (resolved in package.json, so no glob 7) is promise based,
++// so adapt it to the callback and sync calls below
++const rimrafLib = require('rimraf');
++let rimraf = function (target, options, callback) {
++  rimrafLib.rimraf(target, { maxRetries: options.maxBusyTries }).then(function () { callback(null); }, callback);
++};
+ let mkdirp     = require('mkdirp');
+ let osTmpdir   = require('os').tmpdir();
+ 
+-const rimrafSync = rimraf.sync;
++const rimrafSync = function (target, options) {
++  rimrafLib.rimrafSync(target, { maxRetries: options.maxBusyTries });
++};
+ 
+ //== helpers
+ //

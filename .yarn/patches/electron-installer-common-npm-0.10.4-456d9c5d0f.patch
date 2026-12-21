@@ -1,0 +1,28 @@
+diff --git a/src/installer.js b/src/installer.js
+index d4eb491c48afa6c5f388e89e531bae9f164603b8..216842384e236349701d02d2d7260069c085632d 100644
+--- a/src/installer.js
++++ b/src/installer.js
+@@ -7,7 +7,8 @@ const debug = require('debug')('electron-installer-common:installer')
+ const desktop = require('./desktop')
+ const error = require('./error')
+ const fs = require('fs-extra')
+-const glob = promisify(require('glob'))
++// Patched by Countdown: glob 14 (resolved in package.json) returns a promise itself
++const { glob } = require('glob')
+ const path = require('path')
+ const template = require('./template')
+ const tmp = require('tmp-promise')
+diff --git a/src/readmetadata.js b/src/readmetadata.js
+index da1f0b1968e1b7c9444dcc7e9f66081f4c3344c0..a1cc3f21067b50a211e89423af1e32f150237ffe 100644
+--- a/src/readmetadata.js
++++ b/src/readmetadata.js
+@@ -4,7 +4,8 @@ const { promisify } = require('util')
+ 
+ const asar = require('@electron/asar')
+ const fs = require('fs-extra')
+-const glob = promisify(require('glob'))
++// Patched by Countdown: glob 14 (resolved in package.json) returns a promise itself
++const { glob } = require('glob')
+ const path = require('path')
+ const { wrapError } = require('./error')
+ 
