@@ -11,6 +11,8 @@ vi.mock('electron', () => ({
 }));
 
 import HTTP from '../../main/Remotes/HTTP.ts';
+import type {TimersOrchestrator} from '../../main/Utilities/TimersOrchestrator.ts';
+import type {WebSocket} from 'ws';
 
 function makeEngine() {
   return {
@@ -23,6 +25,7 @@ function makeEngine() {
     jogSet: vi.fn(),
     jogCurrent: vi.fn(),
     setMessage: vi.fn(),
+    message: null as string | null,
   };
 }
 
@@ -35,9 +38,14 @@ function makeOrchestrator(timerIds: string[] = ['timer1']) {
       timers,
       app: { config: { settings: { timers: {} } } },
       stopSound: vi.fn(),
-    } as any,
+    },
     engine,
   };
+}
+
+// The routes only touch `timers` and `stopSound`, so a partial orchestrator stands in for the real one
+function asOrchestrator(orchestrator: object): TimersOrchestrator {
+  return orchestrator as unknown as TimersOrchestrator;
 }
 
 describe('HTTP routes', () => {
@@ -49,7 +57,7 @@ describe('HTTP routes', () => {
     const { orchestrator: o, engine: e } = makeOrchestrator();
     engine = e;
     orchestrator = o;
-    http = new HTTP(orchestrator, null as any);
+    http = new HTTP(asOrchestrator(orchestrator), null);
   });
 
   afterEach(async () => {
@@ -177,7 +185,7 @@ describe('HTTP routes', () => {
 
     it('returns 404 when no timers exist', async () => {
       const { orchestrator } = makeOrchestrator([]);
-      const emptyHttp = new HTTP(orchestrator, null as any);
+      const emptyHttp = new HTTP(asOrchestrator(orchestrator), null);
       const res = await emptyHttp.fastifyServer.inject({ method: 'GET', url: '/start' });
       expect(res.statusCode).toBe(404);
       await emptyHttp.fastifyServer.close();
@@ -197,10 +205,10 @@ describe('HTTP routes', () => {
       const { orchestrator } = makeOrchestrator(['timer1', 'timer2']);
       orchestrator.timers.timer1.engine = { ...makeEngine(), message: 'on screen' };
       orchestrator.timers.timer2.engine = { ...makeEngine(), message: null };
-      const messageHttp = new HTTP(orchestrator, null as any);
+      const messageHttp = new HTTP(asOrchestrator(orchestrator), null);
       const socket = { send: vi.fn() };
 
-      messageHttp['sendCurrentMessages'](socket as any);
+      messageHttp['sendCurrentMessages'](socket as unknown as WebSocket);
 
       expect(socket.send).toHaveBeenCalledOnce();
       expect(JSON.parse(socket.send.mock.calls[0][0])).toEqual({

@@ -22,7 +22,16 @@ export default tselint.config(
       }
     },
     rules: {
-      "import/extensions": ["error", "always"]
+      // Relative imports need their extension (Node ESM); package imports go through their exports map
+      "import/extensions": ["error", "always", {ignorePackages: true}],
+      // A leading underscore marks a value that is deliberately unused, such as a key left out
+      // of a rest destructuring or a callback parameter that only holds a position
+      "@typescript-eslint/no-unused-vars": ["error", {
+        argsIgnorePattern: "^_",
+        varsIgnorePattern: "^_",
+        destructuredArrayIgnorePattern: "^_",
+        caughtErrorsIgnorePattern: "^_",
+      }],
     },
     settings: {
       "import/resolver": {

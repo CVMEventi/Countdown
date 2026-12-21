@@ -1,7 +1,6 @@
 import {CountdownSettings, DEFAULT_STORE} from "../../common/config.ts";
 import Store from "electron-store";
 import {applyMigrations} from "../Migrations/applyMigrations.ts";
-// @ts-ignore
 import {getProperty, setProperty} from "dot-prop";
 import {getStartAtLogin} from './startAtLogin.ts';
 

@@ -103,7 +103,9 @@ export function useWebSocketTimerState() {
         } else if (data.type === 'audioState') {
           playingSounds.value = (data.update as AudioStateWebSocketUpdate).playingTimerIds
         }
-      } catch {}
+      } catch {
+        // Not a frame we understand: drop it and keep the connection
+      }
     }
   }
 

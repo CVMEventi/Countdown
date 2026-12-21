@@ -65,7 +65,7 @@ onMounted(async () => {
   }
   const [savedSettings, savedTimer] = await Promise.all([
     api.getWindowSettings(args),
-    api.getSettings(`timers.${timerId.value}`),
+    api.getSettings<TimerSettings>(`timers.${timerId.value}`),
   ])
   settings.value = savedSettings
   timerSettings.value = savedTimer
@@ -78,7 +78,7 @@ onMounted(async () => {
   })
   api.onSettingsUpdated(async (event, arg) => {
     settings.value = { ...settings.value, ...arg }
-    timerSettings.value = await api.getSettings(`timers.${timerId.value}`)
+    timerSettings.value = await api.getSettings<TimerSettings>(`timers.${timerId.value}`)
   })
   await nextTick()
   await document.fonts.ready
