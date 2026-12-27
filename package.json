@@ -2,7 +2,7 @@
   "name": "countdown",
   "productName": "countdown",
   "desktopName": "countdown.desktop",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "CVM Countdown",
   "main": ".vite/build/index.js",
   "repository": "CVMEventi/Countdown",
