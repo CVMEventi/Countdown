@@ -1,4 +1,5 @@
 import {CountdownSettings, DEFAULT_STORE} from "../../common/config.ts";
+import type {SettingsChange} from "../../common/options.ts";
 import Store from "electron-store";
 import {applyMigrations} from "../Migrations/applyMigrations.ts";
 import {getProperty, setProperty} from "dot-prop";
@@ -37,6 +38,13 @@ export class Config {
       this.updatedConfig()
     }
     return this._settings
+  }
+
+  // Several changes at once, saved and announced as a single update
+  setMany(changes: SettingsChange[]) {
+    changes.forEach(({key, value}) => setProperty(this._settings, key, value))
+    this.store.set('settings', this._settings)
+    this.updatedConfig?.()
   }
 
   get(key?: string): unknown {

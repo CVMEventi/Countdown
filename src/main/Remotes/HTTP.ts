@@ -1,4 +1,4 @@
-import fastify, {FastifyInstance, FastifyRequest, RequestGenericInterface} from 'fastify';
+import fastify, {FastifyInstance, FastifyReply, FastifyRequest, RequestGenericInterface} from 'fastify';
 import FastifyWebSocket from '@fastify/websocket';
 import FastifyStatic from '@fastify/static';
 import {BrowserWindow, ipcMain, app} from "electron";
@@ -10,6 +10,7 @@ import {TimersOrchestrator} from "../Utilities/TimersOrchestrator.ts";
 import {TimerEngine} from "../TimerEngine.ts";
 import type {TimerTransport} from "./TimerTransport.ts";
 import {sanitizeTimersForWire} from "@common/protocol.ts";
+import type {OptionResult} from "@common/options.ts";
 import {WebSocket} from "ws";
 
 declare const REMOTE_VITE_DEV_SERVER_URL: string | undefined;
@@ -37,6 +38,23 @@ interface MessageRequest extends RequestGenericInterface {
 interface GenericRequest extends RequestGenericInterface {
   Params: {
     timerId: string,
+  }
+}
+
+interface TimerOptionRequest extends RequestGenericInterface {
+  Params: {
+    timerId: string,
+    option: string,
+    value: string,
+  }
+}
+
+interface WindowOptionRequest extends RequestGenericInterface {
+  Params: {
+    timerId: string,
+    windowId: string,
+    option: string,
+    value: string,
   }
 }
 
@@ -78,6 +96,12 @@ export default class HTTP implements TimerTransport {
     return parseInt(params.hours) * secondsPerHour
       + parseInt(params.minutes) * secondsPerMinute
       + parseInt(params.seconds)
+  }
+
+  private sendOptionResult(res: FastifyReply, result: OptionResult) {
+    if (result.ok === true) return res.code(200).send()
+    const isMissing = result.code === 'unknown-timer' || result.code === 'unknown-window'
+    return res.code(isMissing ? 404 : 400).send({error: result.message})
   }
 
   setupRoutes() {
@@ -173,6 +197,14 @@ export default class HTTP implements TimerTransport {
       timerRoutes.get<GenericRequest>('/stop-sound', (req, res) => {
         this.timersOrchestrator.stopSound(req.params.timerId)
         res.code(200).send()
+      })
+      timerRoutes.get<TimerOptionRequest>('/option/:option/:value', (req, res) => {
+        const {timerId, option, value} = req.params
+        this.sendOptionResult(res, this.timersOrchestrator.setTimerOption(timerId, option, value))
+      })
+      timerRoutes.get<WindowOptionRequest>('/window/:windowId/option/:option/:value', (req, res) => {
+        const {timerId, windowId, option, value} = req.params
+        this.sendOptionResult(res, this.timersOrchestrator.setWindowOption(timerId, windowId, option, value))
       })
       // Only the file configured for the timer is served, so the browser countdown can play its end sound
       timerRoutes.get<GenericRequest>('/audio', async (req, res) => {

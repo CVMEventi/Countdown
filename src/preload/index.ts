@@ -41,6 +41,7 @@ const api: CountdownApi = {
   getNetworkAddresses: async () => await ipcRenderer.invoke('network:addresses'),
   onScreensUpdated: listen('screens-updated'),
   selectAudioFile: async () => await ipcRenderer.invoke('audio:select-file'),
+  onSettingsChanged: listen('settings:changed'),
   onWindowBoundsUpdated: listen('window-bounds:updated'),
   webrtcStatus: async () => await ipcRenderer.invoke('webrtc:status'),
   webrtcRotateCode: async () => await ipcRenderer.invoke('webrtc:rotate-code'),

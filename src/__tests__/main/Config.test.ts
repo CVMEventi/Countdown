@@ -47,4 +47,14 @@ describe('Config with the real electron-store', () => {
     const saved = JSON.parse(readFileSync(path.join(state.userData, 'config.json'), 'utf8'))
     expect(saved.settings.startHidden).toBe(true)
   })
+
+  it('persists several changes with a single notification', async () => {
+    const onUpdate = vi.fn()
+    const config = await loadConfig(onUpdate)
+    const timer = `timers.${Object.keys(config.settings.timers)[0]}`
+    config.setMany([{key: `${timer}.stopTimerAtZero`, value: true}, {key: `${timer}.followTimer`, value: null}, {key: `${timer}.timerDuration`, value: 500}])
+    expect(onUpdate).toHaveBeenCalledOnce()
+    const saved = JSON.parse(readFileSync(path.join(state.userData, 'config.json'), 'utf8'))
+    expect(Object.values(saved.settings.timers)[0]).toMatchObject({stopTimerAtZero: true, followTimer: null, timerDuration: 500})
+  })
 })

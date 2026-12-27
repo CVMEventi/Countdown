@@ -8,6 +8,7 @@
   import {useSettingsStore} from '../stores/settings.ts'
   import {onBeforeMount, onUnmounted, toRaw, watch} from 'vue'
   import {useDebounceFn, useWindowFocus, watchIgnorable} from '@vueuse/core'
+  import {setProperty} from 'dot-prop'
   import {WindowBounds} from '../../common/config.ts'
   import {useGlobalStore} from '../stores/global.ts'
   import {useWebServerStore} from '../stores/webServer.ts'
@@ -83,6 +84,15 @@ const playbackStore = usePlaybackStore()
     ignoreUpdates(() => {
       ignoreBoundsUpdates(() => {
         window.bounds = bounds
+      })
+    })
+  })
+
+  // Only the changed values are applied, so an edit still waiting to be saved here is kept
+  api.onSettingsChanged((_event, changes) => {
+    ignoreUpdates(() => {
+      ignoreBoundsUpdates(() => {
+        changes.forEach(({key, value}) => setProperty(settingsStore.settings, key, value))
       })
     })
   })

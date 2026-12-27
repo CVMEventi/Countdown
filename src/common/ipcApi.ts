@@ -3,6 +3,7 @@ import type {CountdownSettings, WindowBounds, WindowSettings} from './config.ts'
 import type {IpcGetWindowSettingsArgs, IpcTimerCommand} from './IpcInterfaces.ts'
 import type {AnyWebSocketUpdate, MessageUpdate, TimerEngineUpdate, TimerSnapshot} from './TimerInterfaces.ts'
 import type {GlobalShortcutStatus} from './shortcutStatus.ts'
+import type {SettingsChange} from './options.ts'
 import type {PlaybackProviderStatus} from './playback.ts'
 import type {WebRtcClient, WebRtcConnectionState, WebRtcSession, WebRtcStatus} from './webrtcStatus.ts'
 
@@ -64,6 +65,8 @@ export interface CountdownApi {
   onScreensUpdated: Listener<[]>
   /** Resolves to null when the dialog is cancelled. */
   selectAudioFile(): Promise<string | null>
+  /** Settings changed outside the main window, e.g. by a remote client. They are already saved. */
+  onSettingsChanged: Listener<[changes: SettingsChange[]]>
   onWindowBoundsUpdated: Listener<[timerId: string, windowId: string, bounds: WindowBounds]>
   webrtcStatus(): Promise<WebRtcStatus | null>
   webrtcRotateCode(): Promise<WebRtcStatus | null>

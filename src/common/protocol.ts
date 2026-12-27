@@ -316,6 +316,8 @@ export function fileBaseName(filePath: string): string {
   return parts[parts.length - 1] ?? ''
 }
 
+export type WireWindowSettings = Omit<WindowSettings, 'bounds'> & Pick<WindowSettings['bounds'], 'hidden' | 'alwaysOnTop'>
+
 export function sanitizeTimersForWire(timers: Timers): Timers {
   const sanitized: Timers = {}
 
@@ -324,8 +326,13 @@ export function sanitizeTimersForWire(timers: Timers): Timers {
 
     const sanitizedWindows: {[windowId: string]: WindowSettings} = {}
     Object.entries(windows ?? {}).forEach(([windowId, window]) => {
-      const {bounds: _bounds, ...windowRest} = (window ?? {}) as WindowSettings & {bounds?: unknown}
-      sanitizedWindows[windowId] = windowRest as WindowSettings
+      const {bounds, ...windowRest} = (window ?? {}) as WindowSettings
+      // The geometry stays private, but clients can set these two and need to see their value
+      sanitizedWindows[windowId] = {
+        ...windowRest,
+        hidden: bounds?.hidden ?? false,
+        alwaysOnTop: bounds?.alwaysOnTop ?? false,
+      } as WireWindowSettings as unknown as WindowSettings
     })
 
     sanitized[timerId] = {

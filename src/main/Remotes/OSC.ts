@@ -78,6 +78,13 @@ export class OSC {
       case '/stop-sound':
         this.timersOrchestrator.stopSound(timerId);
         break;
+      // An OSC client may send a value as a number or a boolean, the options are read from text
+      case '/option':
+        this.timersOrchestrator.setTimerOption(timerId, String(args[1]), String(args[2]));
+        break;
+      case '/window-option':
+        this.timersOrchestrator.setWindowOption(timerId, String(args[1]), String(args[2]), String(args[3]));
+        break;
     }
   }
 }
