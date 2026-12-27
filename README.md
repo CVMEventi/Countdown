@@ -56,7 +56,7 @@ The built-in web server is on by default, on port `6565`. Open `http://<computer
 To connect from another network, enable **Internet remote** in the same settings. It provides one code for full control and one that is view only.
 
 > [!NOTE]
-> The local web server and OSC have no password. Anyone who can reach them on the network can control the timers.
+> The local web server and OSC have no password. Anyone who can reach them on the network can control the timers and change their display options.
 
 <br clear="right">
 
@@ -88,6 +88,7 @@ Copy the timer ID from the **Timers** settings, or list all timers at `http://lo
 
 - [Global shortcut to show the main window](./docs/global-shortcuts.md)
 - [Start at login](./docs/start-at-login.md)
+- [Set options remotely](./docs/remote-options.md), over HTTP and OSC
 
 ## Development
 

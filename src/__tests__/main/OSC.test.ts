@@ -15,7 +15,7 @@ function makeOrchestrator(timerIds: string[] = ['timer1']) {
   };
   const timers: Record<string, { engine: typeof engine }> = {};
   timerIds.forEach(id => { timers[id] = { engine }; });
-  return { orchestrator: { timers, stopSound: vi.fn() }, engine };
+  return { orchestrator: { timers, stopSound: vi.fn(), setTimerOption: vi.fn(), setWindowOption: vi.fn() }, engine };
 }
 
 describe('OSC._messageReceived', () => {
@@ -33,6 +33,16 @@ describe('OSC._messageReceived', () => {
   it('/stop-sound stops the timer sound', () => {
     osc._messageReceived(['/stop-sound', 'timer1']);
     expect(orchestrator.stopSound).toHaveBeenCalledWith('timer1');
+  });
+
+  it('/option sets a timer option', () => {
+    osc._messageReceived(['/option', 'timer1', 'timerDuration', 500]);
+    expect(orchestrator.setTimerOption).toHaveBeenCalledWith('timer1', 'timerDuration', '500');
+  });
+
+  it('/window-option sets a window option', () => {
+    osc._messageReceived(['/window-option', 'timer1', 'all', 'show.clock', true]);
+    expect(orchestrator.setWindowOption).toHaveBeenCalledWith('timer1', 'all', 'show.clock', 'true');
   });
 
   it('ignores messages with an unknown timerId', () => {

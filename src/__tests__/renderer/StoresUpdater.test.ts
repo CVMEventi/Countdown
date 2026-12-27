@@ -3,7 +3,8 @@ import {createRenderer, nextTick, ssrContextKey} from 'vue'
 import {createPinia} from 'pinia'
 import StoresUpdater from '../../renderer/components/StoresUpdater.vue'
 import {useSettingsStore} from '../../renderer/stores/settings.ts'
-import {DEFAULT_STORE, DEFAULT_TIMER_SETTINGS, DEFAULT_WINDOW_SETTINGS} from '../../common/config.ts'
+import type {SettingsChange} from '../../common/options.ts'
+import {type CountdownSettings, DEFAULT_STORE, DEFAULT_TIMER_SETTINGS, DEFAULT_WINDOW_SETTINGS} from '../../common/config.ts'
 
 vi.mock('@vueuse/core', async importOriginal => {
   const original = await importOriginal<typeof import('@vueuse/core')>()
@@ -42,7 +43,7 @@ describe('window bounds settings IPC', () => {
         catch (error) {cloneErrors.push(error)}
       }),
       windowUpdated: vi.fn(), settingsUpdated: vi.fn(), currentTimerSet: vi.fn(),
-      onUpdate: vi.fn(), onWindowBoundsUpdated: vi.fn(), onWebserverUpdate: vi.fn(),
+      onUpdate: vi.fn(), onWindowBoundsUpdated: vi.fn(), onSettingsChanged: vi.fn(), onWebserverUpdate: vi.fn(),
       onPlaybackUpdate: vi.fn(), onWebrtcUpdate: vi.fn(),
       isServerRunning: vi.fn(async () => ({isRunning: false, port: null, lastError: null})),
       webrtcStatus: vi.fn(async () => null), playbackStatus: vi.fn(async () => []),
@@ -69,6 +70,54 @@ describe('window bounds settings IPC', () => {
         })
         expect(api.windowUpdated).toHaveBeenLastCalledWith('timer', 'window')
       }
+    } finally {app.unmount()}
+  })
+
+  it('takes in a remote change without saving it back or losing a pending edit', async () => {
+    vi.useFakeTimers()
+    const settings = structuredClone(DEFAULT_STORE.defaults.settings)
+    settings.timers = {timer: {...structuredClone(DEFAULT_TIMER_SETTINGS), windows: {window: structuredClone(DEFAULT_WINDOW_SETTINGS)}}}
+    let changed: (event: unknown, changes: SettingsChange[]) => void
+    const api = {
+      getSettings: vi.fn(async () => settings), setSettings: vi.fn(async (_key: string | null, _value: unknown) => settings),
+      windowUpdated: vi.fn(), settingsUpdated: vi.fn(), currentTimerSet: vi.fn(),
+      onSettingsChanged: vi.fn(callback => {changed = callback}),
+      onUpdate: vi.fn(), onWindowBoundsUpdated: vi.fn(), onWebserverUpdate: vi.fn(),
+      onPlaybackUpdate: vi.fn(), onWebrtcUpdate: vi.fn(),
+      isServerRunning: vi.fn(async () => ({isRunning: false, port: null, lastError: null})),
+      webrtcStatus: vi.fn(async () => null), playbackStatus: vi.fn(async () => []),
+      getNetworkAddresses: vi.fn(async () => []),
+    }
+    vi.stubGlobal('window', {api})
+    const pinia = createPinia()
+    const app = renderer.createApp({...StoresUpdater, render: (): null => null}).use(pinia)
+    app.provide(ssrContextKey, {modules: new Set()})
+    app.mount({})
+    const store = useSettingsStore(pinia)
+    const window = () => store.settings.timers.timer.windows.window
+    try {
+      for (let i = 0; i < 6; i++) {await Promise.resolve(); await nextTick()}
+      await vi.advanceTimersByTimeAsync(250)
+      api.setSettings.mockClear()
+
+      changed({}, [
+        {key: 'timers.timer.windows.window.show.clock', value: false},
+        {key: 'timers.timer.windows.window.bounds.hidden', value: true},
+      ])
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(250)
+      expect(window().show.clock).toBe(false)
+      expect(window().bounds.hidden).toBe(true)
+      expect(api.setSettings).not.toHaveBeenCalled()
+
+      window().pulseAtZero = true
+      await nextTick()
+      changed({}, [{key: 'timers.timer.windows.window.show.progress', value: false}])
+      await nextTick()
+      await vi.advanceTimersByTimeAsync(250)
+      expect(api.setSettings).toHaveBeenCalledOnce()
+      const saved = api.setSettings.mock.calls[0][1] as CountdownSettings
+      expect(saved.timers.timer.windows.window).toMatchObject({pulseAtZero: true, show: {clock: false, progress: false}, bounds: {hidden: true}})
     } finally {app.unmount()}
   })
 })

@@ -102,6 +102,12 @@ describe('sanitizeTimersForWire', () => {
     });
   });
 
+  // Remote clients can set these, so they need to read them back
+  it('sends whether a window is hidden or always on top', () => {
+    const window = sanitizeTimersForWire(timers()).timer1.windows.win1;
+    expect(window).toMatchObject({hidden: false, alwaysOnTop: true});
+  });
+
   describe('robustness', () => {
     it('does not mutate the config it was given', () => {
       const original = timers();

@@ -26,6 +26,7 @@ import NDIManager from "../Remotes/NDI.ts";
 import OMTManager from "../Remotes/OMT.ts";
 import {TransportRegistry} from "../Remotes/TransportRegistry.ts";
 import {sanitizeTimersForWire} from "../../common/protocol.ts";
+import {type OptionResult, resolveTimerOption, resolveWindowOption} from "../../common/options.ts";
 import type {TimerTransport} from "../Remotes/TimerTransport.ts";
 import {rememberFullscreenDisplay, resolveFullscreenDisplay} from '../../common/fullscreenDisplay.ts';
 
@@ -506,6 +507,33 @@ export class TimersOrchestrator {
     })
 
     this._configWebSocketUpdate()
+  }
+
+  setTimerOption(timerId: string, option: string, value: string): OptionResult {
+    return this._applyOption(timerId, resolveTimerOption(this.app.config.settings.timers, timerId, option, value))
+  }
+
+  setWindowOption(timerId: string, windowId: string, option: string, value: string): OptionResult {
+    return this._applyOption(timerId, resolveWindowOption(this.app.config.settings.timers, timerId, windowId, option, value))
+  }
+
+  private _applyOption(timerId: string, result: OptionResult): OptionResult {
+    if (result.ok === false) return result
+
+    this.app.config.setMany(result.changes)
+
+    // The main window saves its own copy of the settings, so it would undo a change it never heard of
+    const mainWindow = this.app.mainWindowHandler?.browserWindow
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('settings:changed', result.changes)
+    }
+
+    Object.keys(this.timers[timerId]?.windows ?? {}).forEach(windowId => {
+      const boundsPath = `timers.${timerId}.windows.${windowId}.bounds.`
+      if (result.changes.some(change => change.key.startsWith(boundsPath))) this.windowUpdated(timerId, windowId)
+    })
+
+    return result
   }
 
   private _restoreWindowDisplay(timerId: string, windowId: string): WindowSettings | undefined {

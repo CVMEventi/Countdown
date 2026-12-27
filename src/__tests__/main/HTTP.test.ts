@@ -12,6 +12,7 @@ vi.mock('electron', () => ({
 
 import HTTP from '../../main/Remotes/HTTP.ts';
 import type {TimersOrchestrator} from '../../main/Utilities/TimersOrchestrator.ts';
+import type {OptionResult} from '../../common/options.ts';
 import type {WebSocket} from 'ws';
 
 function makeEngine() {
@@ -38,6 +39,8 @@ function makeOrchestrator(timerIds: string[] = ['timer1']) {
       timers,
       app: { config: { settings: { timers: {} } } },
       stopSound: vi.fn(),
+      setTimerOption: vi.fn((): OptionResult => ({ok: true, changes: []})),
+      setWindowOption: vi.fn((): OptionResult => ({ok: true, changes: []})),
     },
     engine,
   };
@@ -154,6 +157,37 @@ describe('HTTP routes', () => {
       const res = await http.fastifyServer.inject({ method: 'GET', url: '/timer/unknown/stop-sound' });
       expect(res.statusCode).toBe(404);
       expect(orchestrator.stopSound).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('option routes', () => {
+    const get = (url: string) => http.fastifyServer.inject({ method: 'GET', url });
+
+    it('sets a timer option', async () => {
+      const res = await get('/timer/timer1/option/stopTimerAtZero/toggle');
+      expect(res.statusCode).toBe(200);
+      expect(orchestrator.setTimerOption).toHaveBeenCalledWith('timer1', 'stopTimerAtZero', 'toggle');
+    });
+
+    it('sets a window option, decoding the value', async () => {
+      const res = await get('/timer/timer1/window/win1/option/colors.text/%23ff0000');
+      expect(res.statusCode).toBe(200);
+      expect(orchestrator.setWindowOption).toHaveBeenCalledWith('timer1', 'win1', 'colors.text', '#ff0000');
+    });
+
+    it('returns 404 for unknown timerId', async () => {
+      const res = await get('/timer/unknown/option/stopTimerAtZero/true');
+      expect(res.statusCode).toBe(404);
+      expect(orchestrator.setTimerOption).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['unknown-window', 404], ['unknown-option', 400], ['invalid-value', 400],
+    ] as const)('answers %s with %i and the reason', async (code, status) => {
+      orchestrator.setWindowOption.mockReturnValue({ok: false, code, message: 'the reason'});
+      const res = await get('/timer/timer1/window/win1/option/show.clock/true');
+      expect(res.statusCode).toBe(status);
+      expect(res.json()).toEqual({error: 'the reason'});
     });
   });
 
